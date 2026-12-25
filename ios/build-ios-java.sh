@@ -123,11 +123,11 @@ mkdir -p "$GH/Ghidra/Features/Decompiler/os/mac_arm_64"
 cp "$CPP/ghidra_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/decompile"
 cp "$CPP/sleigh_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/sleigh"
 
-# Keep only the minimal AArch64 language specs used at runtime (~25 MB saved)
+# Keep upstream .ldefs/.opinion/.pspec/.cspec (needed by the AutoImporter),
+# drop SLEIGH source specs and unused .sla binaries (~44 MB saved)
 LDIR="$GH/Ghidra/Processors/AARCH64/data/languages"
-find "$LDIR" -type f ! -name 'AARCH64.sla' ! -name 'AARCH64.ldefs' \
-     ! -name 'AARCH64.pspec' ! -name 'AARCH64.cspec' -delete
-cp "$OUT/lang/"* "$LDIR/"
+find "$LDIR" -type f \( -name '*.slaspec' -o -name '*.sinc' -o -name '*.sla' \) -delete
+cp "$OUT/lang/AARCH64.sla" "$LDIR/"
 
 # ---------------------------------------------------------------------------
 # 5. Assemble rootless .deb (/var/jb prefix)
