@@ -253,7 +253,7 @@ ghidra_opt:	$(GHIDRA_OPT_OBJS)
 # Standalone iOS CLI decompiler: native Mach-O image + SLEIGH, no BFD, no Java.
 # Explicitly include the console-framework sources (upstream's $(EXTRA) would
 # also pull in bfd_arch/loadimage_bfd which require GNU BFD).
-IOS_CLI_EXTRA=analyzesigs callgraph codedata ifacedecomp ifaceterm inject_sleigh \
+IOS_CLI_EXTRA=callgraph ifacedecomp ifaceterm inject_sleigh \
 	interface libdecomp loadimage loadimage_xml raw_arch rulecompile \
 	sleigh_arch testfunction unify xml_arch
 IOS_CLI_NAMES=$(CORE) $(DECCORE) $(SLEIGH) $(IOS_CLI_EXTRA) ios_cli macho_arch loadimage_macho
