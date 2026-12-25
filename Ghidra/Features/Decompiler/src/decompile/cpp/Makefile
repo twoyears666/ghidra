@@ -406,6 +406,10 @@ com_dbg/depend.lib_sla:	$(LIBSLA_NAMES:%=%.cc)
 	sed 's,\(.*\)\.o[ :]*,com_dbg/\1.o $@ : ,g' < $@.$$$$ > $@; \
 	rm -f $@.$$$$
 
+# Cross-compiling: skip host-header -MM dependency generation
+ifeq ($(OS),iOS)
+DEPNAMES=
+endif
 include $(DEPNAMES)
 
 doc:
