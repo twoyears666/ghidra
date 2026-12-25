@@ -35,6 +35,15 @@ ifeq ($(OS),Darwin)
   OSDIR=mac_x86_64
 endif
 
+# iOS (rootless jailbreak, arm64, CLI only). Derived from the Darwin/macOS build.
+# IOS_SDK must point at the iPhoneOS.sdk from Xcode.
+ifeq ($(OS),iOS)
+  MAKE_STATIC=
+  ARCH_TYPE=-arch arm64 -isysroot $(IOS_SDK) -miphoneos-version-min=15.0
+  ADDITIONAL_FLAGS=-w -ffunction-sections -fdata-sections -Wl,-dead_strip
+  OSDIR=ios_arm_64
+endif
+
 ifeq ($(OS),OpenBSD)
 ifeq ($(ARCH),amd64)
   ARCH_TYPE=-m64
@@ -43,6 +52,9 @@ endif
 endif
 
 CXX=g++ -std=c++11
+ifeq ($(OS),iOS)
+  CXX=clang++ -std=c++11
+endif
 
 # Debug flags
 DBG_CXXFLAGS=-g -Wall -Wno-sign-compare
@@ -51,6 +63,9 @@ DBG_CXXFLAGS=-g -Wall -Wno-sign-compare
 
 # Optimization flags
 OPT_CXXFLAGS=-O2 -Wall -Wno-sign-compare
+ifeq ($(OS),iOS)
+  OPT_CXXFLAGS=-Os -Wall -Wno-sign-compare -ffunction-sections -fdata-sections
+endif
 
 YACC=bison
 
@@ -248,6 +263,15 @@ ghidra_dbg:	$(GHIDRA_DBG_OBJS)
 ghidra_opt:	$(GHIDRA_OPT_OBJS)
 	$(CXX) $(OPT_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE)  -o ghidra_opt $(GHIDRA_OPT_OBJS)
 
+# Standalone iOS CLI decompiler: native Mach-O image + SLEIGH, no BFD, no Java.
+IOS_CLI_NAMES=$(filter-out ghidra_process,$(CORE) $(DECCORE) $(SLEIGH) $(GHIDRA)) ios_cli macho_arch loadimage_macho
+IOS_CLI_OPT_OBJS=$(IOS_CLI_NAMES:%=ghi_opt/%.o)
+
+ios_cli:	$(IOS_CLI_OPT_OBJS)
+	$(CXX) $(OPT_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE) -o ios_cli $(IOS_CLI_OPT_OBJS)
+
+ios:	ghidra_opt sleigh_opt ios_cli
+
 sleigh_dbg:	$(SLEIGH_DBG_OBJS)
 	$(CXX) $(DBG_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE) -o sleigh_dbg $(SLEIGH_DBG_OBJS) $(LNK)
 
@@ -341,6 +365,8 @@ reallyclean:	clean
 	test \
 	ghidra_dbg \
 	ghidra_opt \
+	ios \
+	ios_cli \
 	sleigh_dbg \
 	sleigh_opt \
 	install_ghidradbg \

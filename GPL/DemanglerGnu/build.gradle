@@ -76,18 +76,7 @@ model {
 		// Version 2.41
 		//
 		demangler_gnu_v2_41(NativeExecutableSpec) {
-			targetPlatform "win_x86_64"
-			targetPlatform "win_arm_64"
-			targetPlatform "linux_x86_64"
-			targetPlatform "linux_arm_64"
-			targetPlatform "mac_x86_64"
-			targetPlatform "mac_arm_64"
-			targetPlatform "freebsd_x86_64"
-			targetPlatform "freebsd_arm_64"
-			targetPlatform "freebsd_ppc_64"
-			targetPlatform "freebsd_ppc_64le"
-			targetPlatform "openbsd_x86_64"
-			targetPlatform "openbsd_arm_64"
+			targetPlatform "ios_arm_64"
 			sources {
 				c {
 					source {
@@ -104,18 +93,7 @@ model {
 		// Version 2.24
 		//
 		demangler_gnu_v2_24(NativeExecutableSpec) {
-			targetPlatform "win_x86_64"
-			targetPlatform "win_arm_64"
-			targetPlatform "linux_x86_64"
-			targetPlatform "linux_arm_64"
-			targetPlatform "mac_x86_64"
-			targetPlatform "mac_arm_64"
-			targetPlatform "freebsd_x86_64"
-			targetPlatform "freebsd_arm_64"
-			targetPlatform "freebsd_ppc_64"
-			targetPlatform "freebsd_ppc_64le"
-			targetPlatform "openbsd_x86_64"
-			targetPlatform "openbsd_arm_64"
+			targetPlatform "ios_arm_64"
 			sources {
 				c {
 					source {

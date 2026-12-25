@@ -36,19 +36,8 @@ model {
 		
 			baseName "decompile"
 									
+			targetPlatform "ios_arm_64"
 			// these tell gradle for which platforms to build a decompiler executable.
-			targetPlatform "win_x86_64"
-			targetPlatform "win_arm_64"
-			targetPlatform "linux_x86_64"
-			targetPlatform "linux_arm_64"
-			targetPlatform "mac_x86_64"
-			targetPlatform "mac_arm_64"
-			targetPlatform "freebsd_x86_64"
-			targetPlatform "freebsd_arm_64"
-			targetPlatform "freebsd_ppc_64"
-			targetPlatform "freebsd_ppc_64le"
-			targetPlatform "openbsd_x86_64"
-			targetPlatform "openbsd_arm_64"
 			sources {
 				cpp {
 					// NOTE: The bison/flex generated files are assumed to be up-to-date.
@@ -154,18 +143,7 @@ model {
 		} // end decompile
 		
 		sleigh(NativeExecutableSpec) {
-			targetPlatform "win_x86_64"
-			targetPlatform "win_arm_64"
-			targetPlatform "linux_x86_64"
-			targetPlatform "linux_arm_64"
-			targetPlatform "mac_x86_64"
-			targetPlatform "mac_arm_64"
-			targetPlatform "freebsd_x86_64"
-			targetPlatform "freebsd_arm_64"
-			targetPlatform "freebsd_ppc_64"
-			targetPlatform "freebsd_ppc_64le"
-			targetPlatform "openbsd_x86_64"
-			targetPlatform "openbsd_arm_64"
+			targetPlatform "ios_arm_64"
 			sources {
 				cpp {
 					// NOTE: The bison/flex generated files are assumed to be up-to-date.
@@ -217,69 +195,14 @@ model {
 			} // end sources (sleigh)
 			
 			binaries {
-				all{ b ->
-					b.cppCompiler.define "LOCAL_ZLIB"
-					b.cCompiler.define "NO_GZIP"
-				}
-			} // end binaries.all (sleigh)
-		} // end sleigh
-		
-	}  // end components
-	
-	binaries {
-		all{ b ->
-			if (b.toolChain in Gcc) {
+		all { b ->
+			if (b.toolChain in Clang) {
 				b.cppCompiler.args "-std=c++11"
+				b.cppCompiler.args "-Os"
 				b.cppCompiler.args "-Wall"
-				b.cppCompiler.args "-O2"			// for DEBUG, comment this line out
-				// b.cppCompiler.args "-g"			// for DEBUG, uncomment	this line
-				b.cppCompiler.args "-Wno-sign-compare"
-				if (b.targetPlatform.operatingSystem.linux) {
-//					b.linker.args "-static"
-					b.cppCompiler.define "LINUX"
-					b.cppCompiler.define "_LINUX"
-				}
-			}
-		 	else if (b.toolChain in VisualCpp) {
-				b.cppCompiler.args "/EHsc"
-				b.cppCompiler.define "_SECURE_SCL=0"
-				b.cppCompiler.define "_HAS_ITERATOR_DEBUGGING=0"
-				b.cppCompiler.args "/W3"
-				b.cppCompiler.args "/O2"
-				b.cppCompiler.args "/Oy"			// Omit frame pointer
-				b.cppCompiler.args "/GL"
-				// b.cppCompiler.args "/Zi"		// for DEBUG, uncomment this line
-				// b.cppCompiler.args "/FS"		// for DEBUG, uncomment this line
-				// b.linker.args "/DEBUG"		// for DEBUG, uncomment this line
-				b.linker.args "/LTCG"
-				if (b.targetPlatform.operatingSystem.windows) {
-					b.cppCompiler.define "WINDOWS"
-					b.cppCompiler.define "_WINDOWS"
-					b.cppCompiler.define "WIN32"
-					b.cppCompiler.define "_WIN32"
-					if (b.targetPlatform.name == "win_x86_64") {
-						b.cppCompiler.define "WIN64"
-						b.cppCompiler.define "_WIN64"
-					}	
-				}
-				b.cCompiler.args "/W3"
-				b.cCompiler.args "/O2"
-				b.cCompiler.args "/Oy"			// Omit frame pointer
-				b.cCompiler.args "/GL"
-				b.cCompiler.define "_CRT_SECURE_NO_DEPRECATE"
-				b.cCompiler.define "_CRT_NONSTDC_NO_DEPRECATE"
-				b.cCompiler.define "ZLIB_WINAPI"
-			}
-			else if (b.toolChain in Clang) {
-				b.cppCompiler.args "-std=c++11"
-				b.cppCompiler.args "-Wall"
-				b.cppCompiler.args "-O2"			// for DEBUG, comment this line out
-				// b.cppCompiler.args "-g"			// for DEBUG, uncomment	this line
 				b.cppCompiler.args "-Wno-sign-compare"
 				b.cppCompiler.args "-w"
-				if (b.targetPlatform.operatingSystem.linux) {
-//					b.linker.args "-static"
-				}
+				b.linker.args "-Wl,-dead_strip"
 			}
 		}
 	}

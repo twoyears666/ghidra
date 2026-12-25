@@ -1,0 +1,32 @@
+name: Build Ghidra iOS CLI
+
+on:
+  push:
+    branches: [ios-cli]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ios-cli:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build iOS arm64 CLI .deb
+        run: bash ios/build-ios.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-ios-cli
+          path: build/ios/ghidra-ios_iphoneos-arm64.deb
+          if-no-files-found: error
+
+      - name: Publish release on tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/ios/ghidra-ios_iphoneos-arm64.deb

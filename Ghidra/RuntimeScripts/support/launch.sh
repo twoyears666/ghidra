@@ -182,8 +182,12 @@ while IFS=$'\r\n' read -r line; do
 	VMARGS_FROM_LAUNCH_PROPS+=("$line")
 done < <("${JAVA_CMD}" -cp "${LS_CPATH}" LaunchSupport "${INSTALL_DIR}" -vmargs)
 
-# Add extra macOS VM arguments
-if [ "$(uname -s)" = "Darwin" ]; then
+# iOS (rootless jailbreak) VM arguments - derived from the macOS branch.
+# No Dock / AWT on iOS; prefer interpreter-friendly low-memory settings.
+if [ "$(uname -s)" = "Darwin" ] && [ -e "/var/jb" ]; then
+	VMARGS_FROM_LAUNCH_SH+=("-XX:+UseSerialGC")
+	VMARGS_FROM_LAUNCH_SH+=("-Djava.awt.headless=true")
+elif [ "$(uname -s)" = "Darwin" ]; then
 	VMARGS_FROM_LAUNCH_SH+=("-Xdock:name=${APPNAME}")
 fi
 

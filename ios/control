@@ -1,0 +1,10 @@
+Package: ghidra-ios
+Version: 11.3.2~ios1
+Architecture: iphoneos-arm64
+Maintainer: twoyears666
+Section: Utilities
+Depends:
+Description: Native Ghidra decompiler CLI for rootless jailbroken iOS
+ Minimal iOS arm64 port of NSA Ghidra's native C++ decompiler engine.
+ CLI-only, no Java, no GUI, no GNU BFD. Includes native Mach-O loader,
+ SLEIGH compiler and AArch64 language specification.
