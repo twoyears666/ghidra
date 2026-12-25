@@ -142,7 +142,8 @@ mkdir -p "$GH_DEST/languages" "$GH_DEST/lib/ios"
 cp "$OUT/lang/"* "$GH_DEST/languages/"
 cp -a "$OUT/jre/." "$GH_DEST/jre/"
 # Compile tiny iOS-safe headless launcher (bypasses AWT Taskbar on iOS)
-javac -cp "$GH_DEST/Ghidra/Framework/Utility/lib/Utility.jar" \
+/usr/lib/jvm/java-17-openjdk-amd64/bin/javac --release 17 \
+  -cp "$GH_DEST/Ghidra/Framework/Utility/lib/Utility.jar" \
   -d "$GH_DEST/lib/ios" "$ROOT/ios/IosHeadless.java"
 cp "$CPP/ios_cli"           "$DEB_ROOT/var/jb/usr/bin/ghidra-decomp"
 cp "$CPP/ghidra_opt"        "$DEB_ROOT/var/jb/usr/bin/ghidra-decompile"
