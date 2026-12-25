@@ -39,7 +39,7 @@ echo "==> Building host sleigh compiler"
   cd "$CPP"
   clang++ -std=c++11 -O2 -w -o "$OUT/sleigh-host" \
     marshal.cc space.cc float.cc address.cc pcoderaw.cc translate.cc opcodes.cc \
-    metatype.cc globalcontext.cc sleigh.cc pcodecompile.cc sleighbase.cc \
+    globalcontext.cc sleigh.cc pcodecompile.cc sleighbase.cc \
     slghsymbol.cc slghpatexpress.cc slghpattern.cc semantics.cc context.cc \
     filemanage.cc slgh_compile.cc xml.cc pcodeparse.cc slghparse.cc slghscan.cc
 )
