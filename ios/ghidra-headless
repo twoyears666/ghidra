@@ -1,18 +1,19 @@
 #!/var/jb/usr/bin/sh
 # ghidra-headless - Ghidra analyzeHeadless with bundled OpenJDK 17 on iOS
-GHIDRA=/var/jb/usr/share/ghidra-ios/ghidra
-export JAVA_HOME=/var/jb/usr/share/ghidra-ios/jre
-export PATH="$JAVA_HOME/bin:$PATH"
-export JAVA_TOOL_OPTIONS="-Djava.awt.headless=true"
+GHIDRA=/var/jb/usr/share/ghidra-ios
+export JAVA_HOME="$GHIDRA/jre"
 
-# iOS forbids JIT for unsigned processes; use the interpreter and a small heap.
-# Set GHIDRA_IOS_JIT=1 if a JIT-enabled environment is available.
+# iOS forbids JIT for unsigned processes; use the interpreter and small native heap.
+# Compressed class pointers/oops would try to reserve 1GB, which iOS refuses.
+JVM_FLAGS="-Xint -Xms16m -Xmx192m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -XX:ParallelGCThreads=1 -XX:CICompilerCount=1 -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
 if [ "${GHIDRA_IOS_JIT:-0}" = "1" ]; then
-    GHIDRA_JAVA_OPTIONS="${GHIDRA_JAVA_OPTIONS:-} -XX:+UseSerialGC"
-else
-    GHIDRA_JAVA_OPTIONS="${GHIDRA_JAVA_OPTIONS:-} -Xint -XX:+UseSerialGC -XX:ParallelGCThreads=1 -XX:CICompilerCount=1"
+    JVM_FLAGS="-Xms16m -Xmx192m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
 fi
-export GHIDRA_JAVA_OPTIONS
-export GHIDRA_HEADLESS_MAXMEM="${GHIDRA_HEADLESS_MAXMEM:-256M}"
+if [ -n "${GHIDRA_HEADLESS_MAXMEM:-}" ]; then
+    JVM_FLAGS="$JVM_FLAGS -Xmx${GHIDRA_HEADLESS_MAXMEM}"
+fi
 
-exec /var/jb/usr/bin/bash "$GHIDRA/RuntimeScripts/support/analyzeHeadless" "$@"
+CPATH="$GHIDRA/lib/ios:$(find "$GHIDRA/Ghidra" -name '*.jar' | tr '\n' ':')"
+
+exec "$JAVA_HOME/bin/java" $JVM_FLAGS $GHIDRA_JAVA_OPTIONS -cp "$CPATH" \
+    IosHeadless ghidra.app.util.headless.AnalyzeHeadless "$@"

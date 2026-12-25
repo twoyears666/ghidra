@@ -16,7 +16,7 @@ LDID_URL="https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procurs
 
 echo "==> Installing build dependencies"
 sudo apt-get update -qq
-sudo apt-get install -y -qq clang lld llvm xz-utils unzip curl
+sudo apt-get install -y -qq clang lld llvm openjdk-17-jdk-headless xz-utils unzip curl
 
 echo "==> Fetching iPhoneOS${SDK_VERSION}.sdk"
 rm -rf "$OUT"
@@ -110,7 +110,9 @@ find "$GH/Ghidra" -mindepth 1 -maxdepth 1 -type d | while read -r d; do
   esac
 done
 rm -rf "$GH/GhidraDocs" "$GH/GhidraBuild" "$GH/GPL" "$GH/eclipse" "$GH/docker" \
-       "$GH/gradle" "$GH/gradlew" "$GH/gradlew.bat" "$GH/src" "$GH/.github"
+       "$GH/gradle" "$GH/gradlew" "$GH/gradlew.bat" "$GH/src" "$GH/.github" \
+       "$GH/docs" "$GH/Extensions" "$GH/server" "$GH/licenses" \
+       "$GH/bom.json" "$GH/ghidraRun"
 
 find "$GH" -type f \( -name '*.bat' -o -name '*.ps1' -o -name '*.exe' \) -delete
 rm -rf "$GH/Ghidra/Features/Decompiler/os"/*
@@ -120,7 +122,12 @@ rm -rf "$GH/Ghidra/Features/Decompiler/os"/*
 mkdir -p "$GH/Ghidra/Features/Decompiler/os/mac_arm_64"
 cp "$CPP/ghidra_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/decompile"
 cp "$CPP/sleigh_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/sleigh"
-cp "$OUT/lang/"* "$GH/Ghidra/Processors/AARCH64/data/languages/"
+
+# Keep only the minimal AArch64 language specs used at runtime (~25 MB saved)
+LDIR="$GH/Ghidra/Processors/AARCH64/data/languages"
+find "$LDIR" -type f ! -name 'AARCH64.sla' ! -name 'AARCH64.ldefs' \
+     ! -name 'AARCH64.pspec' ! -name 'AARCH64.cspec' -delete
+cp "$OUT/lang/"* "$LDIR/"
 
 # ---------------------------------------------------------------------------
 # 5. Assemble rootless .deb (/var/jb prefix)
@@ -131,7 +138,12 @@ mkdir -p "$DEB_ROOT/var/jb/usr/bin" "$GH_DEST" "$GH_DEST/jre" \
          "$DEB_ROOT/var/jb/usr/share/doc/ghidra-ios"
 
 cp -a "$GH/." "$GH_DEST/"
+mkdir -p "$GH_DEST/languages" "$GH_DEST/lib/ios"
+cp "$OUT/lang/"* "$GH_DEST/languages/"
 cp -a "$OUT/jre/." "$GH_DEST/jre/"
+# Compile tiny iOS-safe headless launcher (bypasses AWT Taskbar on iOS)
+javac -cp "$GH_DEST/Ghidra/Framework/Utility/lib/Utility.jar" \
+  -d "$GH_DEST/lib/ios" "$ROOT/ios/IosHeadless.java"
 cp "$CPP/ios_cli"           "$DEB_ROOT/var/jb/usr/bin/ghidra-decomp"
 cp "$CPP/ghidra_opt"        "$DEB_ROOT/var/jb/usr/bin/ghidra-decompile"
 cp "$CPP/sleigh_opt"        "$DEB_ROOT/var/jb/usr/bin/ghidra-sleigh"
