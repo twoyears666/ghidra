@@ -16,7 +16,7 @@ LDID_URL="https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procurs
 
 echo "==> Installing build dependencies"
 sudo apt-get update -qq
-sudo apt-get install -y -qq clang lld llvm openjdk-17-jdk-headless xz-utils unzip curl
+sudo apt-get install -y -qq clang lld llvm xz-utils unzip curl
 
 echo "==> Fetching iPhoneOS${SDK_VERSION}.sdk"
 rm -rf "$OUT"
@@ -85,18 +85,13 @@ find "$OUT/jre" -type f \( -name '*.dylib' -o -path '*/bin/*' -o -name 'jspawnhe
   -exec "$OUT/ldid" -S {} \;
 
 # ---------------------------------------------------------------------------
-# 4. Build minimal Ghidra Java headless distribution from this fork
+# 4. Fetch Ghidra 11.0.3 Java distribution (platform-independent bytecode)
 # ---------------------------------------------------------------------------
-echo "==> Building Ghidra Java headless distribution (Gradle)"
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export PATH="$JAVA_HOME/bin:$PATH"
-cd "$ROOT"
-./gradlew -I gradle/support/fetchDependencies.gradle -PskipAllNatives \
-  -DhideDownloadProgress -DnoEclipse buildGhidra --parallel --no-daemon
-
-ZIP="$(ls build/dist/ghidra_11.0.3*_PUBLIC_*.zip | head -1)"
+echo "==> Fetching Ghidra 11.0.3 Java distribution"
+curl -fsSL -o "$OUT/ghidra.zip" \
+  "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.0.3_build/ghidra_11.0.3_PUBLIC_20240410.zip"
 mkdir -p "$OUT/ghidra-dist"
-unzip -q "$ZIP" -d "$OUT/ghidra-dist"
+unzip -q "$OUT/ghidra.zip" -d "$OUT/ghidra-dist"
 GH="$(find "$OUT/ghidra-dist" -maxdepth 1 -type d -name 'ghidra_*' | head -1)"
 
 # Keep only the modules needed for headless analysis + AArch64 decompilation
@@ -116,6 +111,9 @@ find "$GH/Ghidra" -mindepth 1 -maxdepth 1 -type d | while read -r d; do
 done
 rm -rf "$GH/GhidraDocs" "$GH/GhidraBuild" "$GH/GPL" "$GH/eclipse" "$GH/docker" \
        "$GH/gradle" "$GH/gradlew" "$GH/gradlew.bat" "$GH/src" "$GH/.github"
+
+find "$GH" -type f \( -name '*.bat' -o -name '*.ps1' -o -name '*.exe' \) -delete
+rm -rf "$GH/Ghidra/Features/Decompiler/os"/*
 
 # Overlay native iOS binaries where Ghidra's Java decompiler expects them.
 # On iOS `os.name` == Darwin and `os.arch` == aarch64 -> mac_arm_64.
