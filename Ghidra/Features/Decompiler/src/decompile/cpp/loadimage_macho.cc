@@ -162,7 +162,7 @@ void MachOLoadImage::parseMachO(void)
         if ((sects[j].flags & S_ATTR_PURE_INSTRUCTIONS) ||
             (sects[j].flags & S_ATTR_SOME_INSTRUCTIONS))
           sec.flags |= LoadImageSection::code;
-        if ((sects[j].initprot & VM_PROT_WRITE) == 0)
+        if ((sc->initprot & VM_PROT_WRITE) == 0)
           sec.flags |= LoadImageSection::readonly;
         sections.push_back(sec);
       }
@@ -207,9 +207,9 @@ void MachOLoadImage::parseMachO(void)
         continue;
       Symbol sym;
       sym.address = nl[i].n_value + vma_adjust;
-      if (nl[i].n_strx < symtab_strsize) {
-        const char *s = (const char *)(symtab_strings + nl[i].n_strx);
-        uintb maxlen = symtab_strsize - nl[i].n_strx;
+      if (nl[i].n_un.n_strx < symtab_strsize) {
+        const char *s = (const char *)(symtab_strings + nl[i].n_un.n_strx);
+        uintb maxlen = symtab_strsize - nl[i].n_un.n_strx;
         sym.name = string(s, strnlen(s, maxlen));
       }
       else
