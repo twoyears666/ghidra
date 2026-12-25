@@ -1,0 +1,54 @@
+#!/var/jb/usr/bin/sh
+# ghidra-ios - minimal CLI front-end for the native Ghidra decompiler on iOS
+SPEC=/var/jb/usr/share/ghidra-ios/languages
+DECOMP=/var/jb/usr/bin/ghidra-decomp
+
+if [ "$#" -eq 0 ]; then
+    exec "$DECOMP" -s "$SPEC"
+fi
+
+case "$1" in
+    -h|--help)
+        cat <<'EOF'
+Usage:
+  ghidra-ios <macho-file> [address-or-symbol]   decompile one function to C
+  ghidra-ios -c '<decomp commands>'             run raw decompiler commands
+  ghidra-ios -i <script>                        run a command script
+  ghidra-ios                                    interactive decompiler console
+
+Examples:
+  ghidra-ios /var/jb/usr/bin/ls                       # decompile entry point
+  ghidra-ios /var/jb/usr/bin/ls 0x100001234           # decompile at address
+  ghidra-ios /var/jb/usr/bin/ls _argmatch             # decompile named symbol
+  ghidra-ios -c 'load file /path/to/bin; entry; decompile; print C; quit'
+EOF
+        exit 0
+        ;;
+    -c|-i|-s)
+        exec "$DECOMP" -s "$SPEC" "$@"
+        ;;
+esac
+
+FILE="$1"
+ADDR="${2:-}"
+SCRIPT="/tmp/ghidra-ios-$$.gdc"
+if [ -n "$ADDR" ]; then
+    case "$ADDR" in
+        0x*|[0-9]*) CMD="load addr $ADDR" ;;
+        *)          CMD="load function $ADDR" ;;
+    esac
+else
+    CMD="entry"
+fi
+cat > "$SCRIPT" <<EOF
+load file $FILE
+read symbols
+$CMD
+decompile
+print C
+quit
+EOF
+"$DECOMP" -s "$SPEC" -i "$SCRIPT"
+RET=$?
+rm -f "$SCRIPT"
+exit $RET

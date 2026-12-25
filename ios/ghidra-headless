@@ -1,0 +1,18 @@
+#!/var/jb/usr/bin/sh
+# ghidra-headless - Ghidra analyzeHeadless with bundled OpenJDK 17 on iOS
+GHIDRA=/var/jb/usr/share/ghidra-ios/ghidra
+export JAVA_HOME=/var/jb/usr/share/ghidra-ios/jre
+export PATH="$JAVA_HOME/bin:$PATH"
+export JAVA_TOOL_OPTIONS="-Djava.awt.headless=true"
+
+# iOS forbids JIT for unsigned processes; use the interpreter and a small heap.
+# Set GHIDRA_IOS_JIT=1 if a JIT-enabled environment is available.
+if [ "${GHIDRA_IOS_JIT:-0}" = "1" ]; then
+    GHIDRA_JAVA_OPTIONS="${GHIDRA_JAVA_OPTIONS:-} -XX:+UseSerialGC"
+else
+    GHIDRA_JAVA_OPTIONS="${GHIDRA_JAVA_OPTIONS:-} -Xint -XX:+UseSerialGC -XX:ParallelGCThreads=1 -XX:CICompilerCount=1"
+fi
+export GHIDRA_JAVA_OPTIONS
+export GHIDRA_HEADLESS_MAXMEM="${GHIDRA_HEADLESS_MAXMEM:-256M}"
+
+exec /var/jb/usr/bin/bash "$GHIDRA/RuntimeScripts/support/analyzeHeadless" "$@"

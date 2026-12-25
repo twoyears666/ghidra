@@ -1,0 +1,9 @@
+Package: ghidra-ios
+Version: 11.0.3~ios1
+Architecture: iphoneos-arm64
+Maintainer: twoyears666
+Section: Utilities
+Depends:
+Description: Ghidra with bundled Java 17 for rootless jailbroken iOS
+ iOS arm64 port of NSA Ghidra 11.0.3. Includes a bundled OpenJDK 17 JRE,
+ headless Java analyzer (analyzeHeadless), and native Mach-O decompiler CLI.
