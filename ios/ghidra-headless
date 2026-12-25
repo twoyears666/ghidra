@@ -1,6 +1,7 @@
 #!/var/jb/usr/bin/sh
 # ghidra-headless - Ghidra analyzeHeadless with bundled OpenJDK 17 on iOS
-GHIDRA=/var/jb/usr/share/ghidra-ios
+# Resolve /var/jb symlink so classpath matches Ghidra's own realpath-based install dir.
+GHIDRA="$(cd /var/jb/usr/share/ghidra-ios && pwd -P)"
 export JAVA_HOME="$GHIDRA/jre"
 
 # iOS forbids JIT for unsigned processes; use the interpreter and small native heap.
