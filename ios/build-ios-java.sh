@@ -37,15 +37,11 @@ chmod +x "$OUT/ldid"
 echo "==> Building host sleigh compiler"
 (
   cd "$CPP"
-  for f in ../zlib/*.c; do
-    clang -O2 -w -DNO_GZIP -c "$f" -o "$OUT/hostobj/$(basename "$f" .c).o"
-  done
-  clang++ -std=c++11 -O2 -w -DLOCAL_ZLIB -o "$OUT/sleigh-host" \
+  clang++ -std=c++11 -O2 -w -o "$OUT/sleigh-host" \
     marshal.cc space.cc float.cc address.cc pcoderaw.cc translate.cc opcodes.cc \
     metatype.cc globalcontext.cc sleigh.cc pcodecompile.cc sleighbase.cc \
     slghsymbol.cc slghpatexpress.cc slghpattern.cc semantics.cc context.cc \
-    slaformat.cc compression.cc filemanage.cc slgh_compile.cc xml.cc \
-    pcodeparse.cc slghparse.cc slghscan.cc "$OUT/hostobj"/*.o
+    filemanage.cc slgh_compile.cc xml.cc pcodeparse.cc slghparse.cc slghscan.cc
 )
 "$OUT/sleigh-host" "$LANG_SRC/AARCH64.slaspec" "$OUT/lang/AARCH64.sla"
 cp "$LANG_SRC/AARCH64.pspec" "$LANG_SRC/AARCH64.cspec" "$OUT/lang/"
