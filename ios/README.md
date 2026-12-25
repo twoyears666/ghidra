@@ -31,9 +31,10 @@ dpkg -i ghidra-ios_iphoneos-arm64.deb
 ## Usage
 
 ```sh
-ghidra-ios /var/jb/usr/bin/ls                       # decompile entry / symbols
+ghidra-ios /var/jb/usr/bin/ls                       # decompile Mach-O entry point
 ghidra-ios /var/jb/usr/bin/ls 0x100001234           # decompile at address
-ghidra-ios -c 'load file /bin/x; read symbols; load function _main; decompile; print C; quit'
+ghidra-ios /var/jb/usr/bin/ls _argmatch             # decompile named symbol
+ghidra-ios -c 'load file /path/to/bin; entry; decompile; print C; quit'
 ghidra-ios                                          # interactive console
 ```
 

@@ -17,9 +17,10 @@ Usage:
   ghidra-ios                                    interactive decompiler console
 
 Examples:
-  ghidra-ios /var/jb/usr/bin/ls
-  ghidra-ios /var/jb/usr/bin/ls 0x100001234
-  ghidra-ios -c 'load file /path/to/bin; read symbols; load function _main; decompile; print C; quit'
+  ghidra-ios /var/jb/usr/bin/ls                       # decompile entry point
+  ghidra-ios /var/jb/usr/bin/ls 0x100001234           # decompile at address
+  ghidra-ios /var/jb/usr/bin/ls _argmatch             # decompile named symbol
+  ghidra-ios -c 'load file /path/to/bin; entry; decompile; print C; quit'
 EOF
         exit 0
         ;;
@@ -37,7 +38,7 @@ if [ -n "$ADDR" ]; then
         *)          CMD="load function $ADDR" ;;
     esac
 else
-    CMD="read symbols"
+    CMD="entry"
 fi
 cat > "$SCRIPT" <<EOF
 load file $FILE

@@ -51,6 +51,24 @@ public:
   virtual void execute(istream &s);
 };
 
+/// \brief Select the Mach-O entry point as the current function
+class IfcEntry : public IfaceDecompCommand {
+public:
+  virtual void execute(istream &s) {
+    if (dcp->conf == (Architecture *)0)
+      throw IfaceExecutionError("No image loaded");
+    MachOLoadImage *ldr = dynamic_cast<MachOLoadImage *>(dcp->conf->loader);
+    if (ldr == (MachOLoadImage *)0)
+      throw IfaceExecutionError("Not a Mach-O image");
+    uintb addr = ldr->getEntryPoint();
+    Address offset(dcp->conf->getDefaultCodeSpace(), addr);
+    dcp->conf->nameFunction(offset, "");
+    dcp->fd = dcp->conf->symboltab->getGlobalScope()->addFunction(offset, "")->getFunction();
+    dcp->followFlow(*status->optr, 0);
+    *status->optr << "Entry point: 0x" << std::hex << addr << std::dec << endl;
+  }
+};
+
 static string savefile;
 
 void IfcLoadFile::execute(istream &s)
@@ -179,7 +197,8 @@ int main(int argc,char **argv)
       cout << "Usage: ghidra-decomp [-s specdir] [-i script] [-c command]\n"
            << "       ghidra-decomp [-s specdir]            (interactive console)\n"
            << "Examples:\n"
-           << "  ghidra-decomp -c 'load file /path/to/bin; decompile 0x100001234; quit'\n"
+           << "  ghidra-decomp -c 'load file /path/to/bin; entry; decompile; print C; quit'\n"
+           << "  ghidra-decomp -c 'load file /path/to/bin; load addr 0x100001234; decompile; print C; quit'\n"
            << "  ghidra-decomp -i /path/to/script.gdc\n";
       return 0;
     default:
@@ -204,10 +223,14 @@ int main(int argc,char **argv)
     status->registerCom(new IfcAddpath(),"addpath");
     status->registerCom(new IfcSave(),"save");
     status->registerCom(new IfcRestore(),"restore");
+    status->registerCom(new IfcEntry(),"entry");
 
     istringstream cmdstream;
     if (commands != (const char *)0) {
-      cmdstream.str(string(commands) + "\nquit\n");
+      string script(commands);
+      for (size_t p = 0; p < script.size(); ++p)
+        if (script[p] == ';') script[p] = '\n';
+      cmdstream.str(script + "\nquit\n");
       status->pushScript(&cmdstream,"ios> ");
     }
     else if (initscript != (const char *)0) {
