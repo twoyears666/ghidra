@@ -123,10 +123,10 @@ mkdir -p "$GH/Ghidra/Features/Decompiler/os/mac_arm_64"
 cp "$CPP/ghidra_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/decompile"
 cp "$CPP/sleigh_opt" "$GH/Ghidra/Features/Decompiler/os/mac_arm_64/sleigh"
 
-# Keep upstream .ldefs/.opinion/.pspec/.cspec/.slaspec/.sinc (needed by SleighLanguageProvider),
-# drop unused .sla binaries (~42 MB saved)
+# Keep upstream .ldefs/.opinion/.pspec/.cspec/.slaspec/.sinc and AppleSilicon .sla
+# (AutoImporter maps iOS Mach-O to AARCH64:LE:64:AppleSilicon), drop unused BE .sla
 LDIR="$GH/Ghidra/Processors/AARCH64/data/languages"
-find "$LDIR" -type f -name '*.sla' -delete
+find "$LDIR" -type f -name '*.sla' ! -name 'AARCH64_AppleSilicon.sla' -delete
 cp "$OUT/lang/AARCH64.sla" "$LDIR/"
 
 # ---------------------------------------------------------------------------

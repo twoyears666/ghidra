@@ -5,9 +5,9 @@ export JAVA_HOME="$GHIDRA/jre"
 
 # iOS forbids JIT for unsigned processes; use the interpreter and small native heap.
 # Compressed class pointers/oops would try to reserve 1GB, which iOS refuses.
-JVM_FLAGS="-Djava.system.class.loader=ghidra.GhidraClassLoader -Xshare:off -Xint -Xms16m -Xmx192m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -XX:ParallelGCThreads=1 -XX:CICompilerCount=1 -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
+JVM_FLAGS="-Djava.system.class.loader=ghidra.GhidraClassLoader -Xshare:off -Xint -Xms16m -Xmx640m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -XX:ParallelGCThreads=1 -XX:CICompilerCount=1 -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
 if [ "${GHIDRA_IOS_JIT:-0}" = "1" ]; then
-    JVM_FLAGS="-Djava.system.class.loader=ghidra.GhidraClassLoader -Xshare:off -Xms16m -Xmx192m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
+    JVM_FLAGS="-Djava.system.class.loader=ghidra.GhidraClassLoader -Xshare:off -Xms16m -Xmx640m -XX:-UseCompressedClassPointers -XX:-UseCompressedOops -XX:+UseSerialGC -Djava.awt.headless=true -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8"
 fi
 if [ -n "${GHIDRA_HEADLESS_MAXMEM:-}" ]; then
     JVM_FLAGS="$JVM_FLAGS -Xmx${GHIDRA_HEADLESS_MAXMEM}"
