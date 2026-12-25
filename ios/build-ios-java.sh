@@ -61,6 +61,7 @@ EOF
 # 2. Cross-compile iOS arm64 native decompiler binaries
 # ---------------------------------------------------------------------------
 echo "==> Cross-compiling iOS arm64 native decompiler"
+mkdir -p "$CPP"/{com_dbg,com_opt,test_dbg,ghi_dbg,ghi_opt,sla_dbg,sla_opt}
 IOS_CXX="clang++ -std=c++11 -target arm64-apple-ios15.0 -fuse-ld=lld"
 IOS_FLAGS="-w -ffunction-sections -fdata-sections -Wl,-dead_strip -Wl,-platform_version,ios,15.0,15.0"
 make -C "$CPP" -j4 ios OS=iOS IOS_SDK="$SDK" \
