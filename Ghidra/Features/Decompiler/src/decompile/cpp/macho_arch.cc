@@ -66,7 +66,7 @@ bool MachOArchitectureCapability::isXmlMatch(Document *doc) const
 void MachOArchitecture::buildLoader(DocumentStorage &store)
 {
   collectSpecFiles(*errorstream);
-  unique_ptr<MachOLoadImage> ldr(new MachOLoadImage(getFilename()));
+  std::unique_ptr<MachOLoadImage> ldr(new MachOLoadImage(getFilename()));
   ldr->open();
   if (adjustvma != 0)
     ldr->adjustVma(adjustvma);
