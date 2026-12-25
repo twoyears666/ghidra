@@ -29,7 +29,7 @@ echo "==> SDK: $SDK"
 echo "==> Building host sleigh compiler"
 (
   cd "$CPP"
-  for f in zlib/*.c; do
+  for f in ../zlib/*.c; do
     clang -O2 -w -DNO_GZIP -c "$f" -o "$OUT/hostobj/$(basename "$f" .c).o"
   done
   clang++ -std=c++11 -O2 -w -DLOCAL_ZLIB -o "$OUT/sleigh-host" \
