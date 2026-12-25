@@ -257,7 +257,7 @@ IOS_CLI_EXTRA=callgraph ifacedecomp ifaceterm inject_sleigh \
 	interface libdecomp loadimage loadimage_xml raw_arch rulecompile \
 	sleigh_arch testfunction unify xml_arch
 IOS_CLI_NAMES=$(CORE) $(DECCORE) $(SLEIGH) $(IOS_CLI_EXTRA) ios_cli macho_arch loadimage_macho
-IOS_CLI_OPT_OBJS=$(IOS_CLI_NAMES:%=ghi_opt/%.o)
+IOS_CLI_OPT_OBJS=$(sort $(IOS_CLI_NAMES:%=ghi_opt/%.o))
 
 ios_cli:	$(IOS_CLI_OPT_OBJS)
 	$(CXX) $(OPT_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE) -o ios_cli $(IOS_CLI_OPT_OBJS)
