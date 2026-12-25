@@ -42,6 +42,7 @@ else
 fi
 cat > "$SCRIPT" <<EOF
 load file $FILE
+read symbols
 $CMD
 decompile
 print C

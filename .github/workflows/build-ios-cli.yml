@@ -3,6 +3,7 @@ name: Build Ghidra iOS CLI
 on:
   push:
     branches: [ios-cli]
+    tags: ['ios-*']
   workflow_dispatch:
 
 permissions:
