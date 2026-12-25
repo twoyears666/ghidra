@@ -260,7 +260,7 @@ IOS_CLI_NAMES=$(CORE) $(DECCORE) $(SLEIGH) $(IOS_CLI_EXTRA) ios_cli macho_arch l
 IOS_CLI_OPT_OBJS=$(sort $(IOS_CLI_NAMES:%=ghi_opt/%.o))
 
 ios_cli:	$(IOS_CLI_OPT_OBJS)
-	$(CXX) $(OPT_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE) -o ios_cli $(IOS_CLI_OPT_OBJS)
+	$(CXX) $(OPT_CXXFLAGS) $(ADDITIONAL_FLAGS) $(MAKE_STATIC) $(ARCH_TYPE) -o ios_cli $(IOS_CLI_OPT_OBJS) $(LNK)
 
 ios:	ghidra_opt sleigh_opt ios_cli
 
