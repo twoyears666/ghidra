@@ -18,8 +18,9 @@ for cross-compilation to rootless jailbroken iOS (`iphoneos-arm64`).
 
 ## Build
 
-GitHub Actions (`.github/workflows/build-ios-cli.yml`) runs on `macos-15` with
-Xcode's iPhoneOS SDK and uploads `ghidra-ios_iphoneos-arm64.deb`.
+GitHub Actions (`.github/workflows/build-ios-cli.yml`) runs on `ubuntu-latest`,
+cross-compiles with clang/lld against the iPhoneOS SDK, and uploads
+`ghidra-ios_iphoneos-arm64.deb`. An Xcode-based `ios/build-ios.sh` is also provided.
 
 ## Install (rootless iOS, e.g. Dopamine)
 

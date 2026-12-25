@@ -10,13 +10,13 @@ permissions:
 
 jobs:
   ios-cli:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build iOS arm64 CLI .deb
-        run: bash ios/build-ios.sh
+      - name: Build iOS arm64 CLI .deb (clang/lld cross-compile)
+        run: bash ios/build-ios-linux.sh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
