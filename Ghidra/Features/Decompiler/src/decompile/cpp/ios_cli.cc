@@ -62,8 +62,9 @@ public:
       throw IfaceExecutionError("Not a Mach-O image");
     uintb addr = ldr->getEntryPoint();
     Address offset(dcp->conf->getDefaultCodeSpace(), addr);
-    dcp->conf->nameFunction(offset, "");
-    dcp->fd = dcp->conf->symboltab->getGlobalScope()->addFunction(offset, "")->getFunction();
+    string name;
+    dcp->conf->nameFunction(offset, name);
+    dcp->fd = dcp->conf->symboltab->getGlobalScope()->addFunction(offset, name)->getFunction();
     dcp->followFlow(*status->optr, 0);
     *status->optr << "Entry point: 0x" << std::hex << addr << std::dec << endl;
   }
