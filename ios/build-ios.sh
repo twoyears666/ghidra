@@ -49,8 +49,13 @@ make -C "$CPP" -j3 ios OS=iOS IOS_SDK="$IOS_SDK"
 # Strip & pseudo-sign with ldid (required by AMFI on rootless jailbroken iOS)
 if [ ! -x "$OUT/ldid" ]; then
   echo "==> Fetching ldid for signing"
+  case "$(uname -m)" in
+    arm64)  LDID_BIN=ldid_macosx_arm64 ;;
+    x86_64) LDID_BIN=ldid_macosx_x86_64 ;;
+    *)      echo "Unsupported host architecture: $(uname -m)" >&2; exit 1 ;;
+  esac
   curl -fsSL -o "$OUT/ldid" \
-    https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_arm64
+    "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/$LDID_BIN"
   chmod +x "$OUT/ldid"
 fi
 
