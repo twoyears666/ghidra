@@ -125,7 +125,7 @@ void IfcLoadFile::execute(istream &s)
     return;
   }
   if (capa->getName() == "xml")
-    dcp->conf->readLoaderSymbols();
+    dcp->conf->readLoaderSymbols("");
   *status->optr << filename << " successfully loaded: " << dcp->conf->getDescription() << endl;
 }
 
@@ -218,7 +218,7 @@ int main(int argc,char **argv)
 
   int4 retval = 2;
   {
-    unique_ptr<IfaceStatus> status(new IfaceTerm("[decomp]> ",cin,cout));
+    std::unique_ptr<IfaceStatus> status(new IfaceTerm("[decomp]> ",cin,cout));
     IfaceCapability::registerAllCommands(status.get());
     status->registerCom(new IfcLoadFile(),"load","file");
     status->registerCom(new IfcAddpath(),"addpath");
